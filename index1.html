@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You | Happy Birthday</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #050505;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --accent: #ff3e8d; /* Electric Pink */
+            --accent-gradient: linear-gradient(135deg, #ff3e8d 0%, #ff8e53 100%);
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Loading Overlay */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--glass-border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Background Elements */
+        .ambient-light {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(255, 62, 141, 0.1) 0%, transparent 70%);
+            top: -25vw;
+            right: -25vw;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Hero Section */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .reveal-box {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-box.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 6rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .gradient-text {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .unlock-btn {
+            background: white;
+            color: black;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 2rem;
+        }
+
+        .unlock-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Message Journey */
+        .journey-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 3rem;
+            border-radius: 24px;
+            max-width: 600px;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .journey-card i {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .journey-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+        }
+
+        /* Final Wishes Section */
+        .cake-container {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .cake-container:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .music-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        /* Scroll Progress Bar */
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent-gradient);
+            width: 0%;
+            z-index: 1001;
+        }
+
+        /* Audio Visualizer Placeholder */
+        .visualizer {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 20px;
+        }
+
+        .bar {
+            width: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            animation: bounce 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { height: 4px; }
+            to { height: 18px; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="progress"></div>
+    <div class="ambient-light"></div>
+
+    <!-- Background Music (Autoplay often blocked, so we trigger on first click) -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Intro Section -->
+    <section id="hero">
+        <div class="reveal-box active">
+            <h1 class="playfair">A Special Moment <br> <span class="gradient-text">Just for You.</span></h1>
+            <p style="color: var(--text-dim); font-size: 1.1rem; letter-spacing: 2px;">TODAY IS ALL ABOUT YOU</p>
+            <button class="unlock-btn" onclick="startExperience()">
+                Open Your Gift <i data-lucide="gift"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Content Wrapper (Hidden until start) -->
+    <div id="main-content" class="hidden">
+        
+        <section id="journey-1">
+            <div class="reveal-box journey-card">
+                <i data-lucide="heart" size="40"></i>
+                <p class="journey-text">
+                    In a world of billions, somehow I found one person who makes everything feel a bit brighter. 
+                    <br><br>
+                    <strong>You.</strong>
+                </p>
+            </div>
+        </section>
+
+        <section id="journey-2">
+            <div class="reveal-box journey-card">
+                <i data-lucide="star" size="40"></i>
+                <p class="journey-text">
+                    Whether it's your laugh, your chaos, or just your presence—you have this way of making the mundane feel magical.
+                </p>
+            </div>
+        </section>
+
+        <section id="journey-3">
+            <div class="reveal-box journey-card">
+                <i data-lucide="sparkles" size="40"></i>
+                <p class="journey-text">
+                    I wanted to create something as modern, elegant, and unique as you are. To remind you that you are appreciated more than words can say.
+                </p>
+            </div>
+        </section>
+
+        <section id="celebration">
+            <div class="reveal-box">
+                <div class="cake-container" onclick="blast()">🎂</div>
+                <h1 class="gradient-text">Happy Birthday!</h1>
+                <p style="max-width: 500px; margin: 0 auto 2rem; line-height: 1.8; color: var(--text-dim);">
+                    May 2025 be the year all your wildest dreams catch up to you. Keep being exactly who you are—it's the best thing about you.
+                </p>
+                <button class="unlock-btn" onclick="blast()">
+                    Celebrate! <i data-lucide="party-popper"></i>
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- UI Elements -->
+    <div class="music-toggle hidden" id="music-ui" onclick="toggleMusic()">
+        <div class="visualizer" id="viz">
+            <div class="bar" style="animation-delay: 0s"></div>
+            <div class="bar" style="animation-delay: 0.2s"></div>
+            <div class="bar" style="animation-delay: 0.4s"></div>
+        </div>
+        <i data-lucide="music" id="music-icon" class="hidden"></i>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').classList.add('hidden'), 800);
+            }, 1000);
+        });
+
+        // Start Journey
+        function startExperience() {
+            document.getElementById('main-content').classList.remove('hidden');
+            document.getElementById('music-ui').classList.remove('hidden');
+            
+            // Play Music
+            const music = document.getElementById('bg-music');
+            music.play().catch(e => console.log("Audio requires interaction"));
+
+            // Smooth scroll to next section
+            document.getElementById('journey-1').scrollIntoView({ behavior: 'smooth' });
+            
+            // Initial blast
+            blast();
+        }
+
+        // Scroll Progress & Reveal
+        window.addEventListener('scroll', () => {
+            // Progress bar
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress").style.width = scrolled + "%";
+
+            // Reveal animations
+            const reveals = document.querySelectorAll('.reveal-box');
+            reveals.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    el.classList.add('active');
+                }
+            });
+        });
+
+        // Confetti Effect
+        function blast() {
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff3e8d', '#ff8e53', '#ffffff']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff3e8d', '#ff8e53', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Music Control
+        let isPlaying = true;
+        function toggleMusic() {
+            const music = document.getElementById('bg-music');
+            const viz = document.getElementById('viz');
+            const icon = document.getElementById('music-icon');
+
+            if (isPlaying) {
+                music.pause();
+                viz.classList.add('hidden');
+                icon.classList.remove('hidden');
+            } else {
+                music.play();
+                viz.classList.remove('hidden');
+                icon.classList.add('hidden');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // Mouse Move Effect for Ambient Light
+        document.addEventListener('mousemove', (e) => {
+            const light = document.querySelector('.ambient-light');
+            light.style.left = e.clientX - (window.innerWidth / 4) + 'px';
+            light.style.top = e.clientY - (window.innerWidth / 4) + 'px';
+        });
+    </script>
+</body>
+</html>
